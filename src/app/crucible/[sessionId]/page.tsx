@@ -1115,7 +1115,7 @@ export default function CrucibleCockpitPage() {
 
     setTimeout(async () => {
       const evaluation =
-        (await runInSandbox({ language, code, starterTemplate: (problem?.starterTemplates && problem.starterTemplates[language]) || "", visible: visibleCases, hidden: [] })) ??
+        (await runInSandbox({ language, code, problemId: problem.id, company: String((problem as any)?.company || ""), includeHidden: false, visible: visibleCases })) ??
         executeCandidateCode(problem.id, code, language, visibleCases);
       setTestResults(evaluation);
       setIsRunning(false);
@@ -1170,7 +1170,7 @@ export default function CrucibleCockpitPage() {
       const combinedCases = [...(visibleCases || []), ...(hiddenCases || [])];
       let evaluation: EvaluationReport | null = isBlankOrUnchanged
         ? null
-        : await runInSandbox({ language, code, starterTemplate, visible: visibleCases, hidden: hiddenCases });
+        : await runInSandbox({ language, code, problemId: problem ? problem.id : "q1", company: String((problem as any)?.company || ""), includeHidden: true, visible: visibleCases });
       if (!evaluation) evaluation = executeCandidateCode(problem ? problem.id : "q1", code, language, combinedCases);
       setIsRunning(false);
 

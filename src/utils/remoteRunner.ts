@@ -4,29 +4,23 @@ import type { EvaluationReport } from "./codeRunner";
 interface RunArgs {
   language: string;
   code: string;
-  starterTemplate: string;
-  visible: Array<{ input: string; expectedOutput: string }>;
-  hidden: Array<{ input: string; expectedOutput: string }>;
+  problemId: string;
+  company?: string;
+  includeHidden: boolean;
+  visible: Array<{ input: string; expectedOutput: string }>; // only used to show expected values for visible cases
 }
 
 /** Returns null when the sandbox is not available, so the caller can fall back to the older checks. */
-export async function runInSandbox({ language, code, starterTemplate, visible, hidden }: RunArgs): Promise<EvaluationReport | null> {
-  const all = [...visible, ...hidden];
-  if (all.length === 0) return null;
+export async function runInSandbox({ language, code, problemId, company, includeHidden, visible }: RunArgs): Promise<EvaluationReport | null> {
   try {
     const res = await fetch("/api/run", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        language,
-        code,
-        starterTemplate,
-        cases: all.map((c) => ({ input: c.input, expectedOutput: c.expectedOutput })),
-      }),
+      body: JSON.stringify({ language, code, problemId, company, scope: includeHidden ? "all" : "visible" }),
     });
     if (!res.ok) return null;
     const data = await res.json();
-    if (!data?.available || !Array.isArray(data.results) || data.results.length !== all.length) return null;
+    if (!data?.available || !Array.isArray(data.results) || data.results.length < visible.length) return null;
 
     const results = data.results as Array<{ passed: boolean; output: string; runtimeMs: number; error?: string }>;
     const cases = results.map((r, i) => {
@@ -37,7 +31,7 @@ export async function runInSandbox({ language, code, starterTemplate, visible, h
           ? r.error
           : isHidden
             ? "Wrong answer"
-            : `Expected ${all[i].expectedOutput}, got ${r.output}`;
+            : `Expected ${visible[i]?.expectedOutput}, got ${r.output}`;
       return { id: i + 1, isHidden, passed: r.passed, output };
     });
     const visiblePassed = cases.filter((c) => !c.isHidden && c.passed).length;
@@ -49,7 +43,7 @@ export async function runInSandbox({ language, code, starterTemplate, visible, h
       visiblePassed,
       visibleTotal: visible.length,
       hiddenPassed,
-      hiddenTotal: hidden.length,
+      hiddenTotal: results.length - visible.length,
       runtimeMs: Math.max(0, ...results.map((r) => r.runtimeMs)),
       cases,
     };

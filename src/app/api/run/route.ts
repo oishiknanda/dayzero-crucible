@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { guard } from "../../../lib/rateGuard";
 import { buildCppProgram, buildJavaScriptProgram, buildPythonProgram, normalizeExpected, normalizeInput, parseCppSignature, type RunnerLanguage } from "../../../lib/runner/harness";
+import { loadRunnableProblem } from "../../../lib/runner/problemLookup";
 import { JUDGE0_LANGUAGE_IDS, judge0Configured, runOne, type CaseResult } from "../../../lib/runner/judge0";
 
 export const runtime = "nodejs";
@@ -10,7 +11,6 @@ export const maxDuration = 60;
 
 const MAX_CODE_CHARS = 30_000;
 const MAX_CASES = 30;
-const MAX_CASE_CHARS = 20_000;
 
 const unavailable = (reason: string) => NextResponse.json({ available: false, reason });
 
@@ -19,17 +19,21 @@ export async function POST(request: NextRequest) {
   if (blocked) return blocked;
   if (!judge0Configured()) return unavailable("sandbox_not_configured");
 
-  let body: { language?: string; code?: string; starterTemplate?: string; cases?: Array<{ input?: unknown; expectedOutput?: unknown }> };
+  let body: { problemId?: string; company?: string; language?: string; code?: string; scope?: string };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
 
   const language = String(body.language || "") as RunnerLanguage;
   const code = String(body.code || "");
-  const starter = String(body.starterTemplate || "");
-  const cases = Array.isArray(body.cases) ? body.cases.slice(0, MAX_CASES) : [];
+  const problemId = String(body.problemId || "").slice(0, 120);
   if (!(language in JUDGE0_LANGUAGE_IDS)) return unavailable("unsupported_language");
-  if (!code.trim() || code.length > MAX_CODE_CHARS || cases.length === 0) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
-  const pairs = cases.map((c) => ({ input: String(c.input ?? ""), expected: String(c.expectedOutput ?? "") }));
-  if (pairs.some((p) => p.input.length > MAX_CASE_CHARS || p.expected.length > MAX_CASE_CHARS)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  if (!code.trim() || code.length > MAX_CODE_CHARS || !problemId) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+
+  // Test cases come from the server, never from the request.
+  const problem = await loadRunnableProblem(problemId, String(body.company || "").slice(0, 60));
+  if (!problem) return unavailable("unknown_problem");
+  const starter = problem.starterTemplates[language] || "";
+  const cases = (body.scope === "visible" ? problem.visible : [...problem.visible, ...problem.hidden]).slice(0, MAX_CASES);
+  const pairs = cases.map((c) => ({ input: c.input, expected: c.expectedOutput }));
 
   // Only problems whose test cases are JSON values can be run; others keep the older checks.
   const stdins = pairs.map((p) => normalizeInput(p.input));
@@ -56,5 +60,5 @@ export async function POST(request: NextRequest) {
     results = [first, ...rest];
   }
   if (results.every((r) => r.error === "Runner unavailable. Please try again.")) return unavailable("runner_unreachable");
-  return NextResponse.json({ available: true, results });
+  return NextResponse.json({ available: true, results: results.map((r, i) => (i < problem.visible.length ? r : { ...r, output: "" })) });
 }
