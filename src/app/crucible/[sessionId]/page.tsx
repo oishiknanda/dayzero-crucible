@@ -21,6 +21,7 @@ import { MAX_PROCTOR_WARNINGS, shouldFailForWarningCount } from "@/lib/crucible/
 import { AmazonRole, AMAZON_TRACKS, getAmazonQuestionSet } from "@/data/amazonTracks";
 import { ProblemOverrideContext } from "@/lib/problemOverrideContext";
 import { executeCandidateCode, EvaluationReport } from "@/utils/codeRunner";
+import { runInSandbox } from "@/utils/remoteRunner";
 import {
   decideGate,
   classifyCandidateMessage,
@@ -1112,13 +1113,15 @@ export default function CrucibleCockpitPage() {
     setIsConsoleCollapsed(false);
     setActiveConsoleTab("results");
 
-    setTimeout(() => {
-      const evaluation = executeCandidateCode(problem.id, code, language, visibleCases);
+    setTimeout(async () => {
+      const evaluation =
+        (await runInSandbox({ language, code, starterTemplate: (problem?.starterTemplates && problem.starterTemplates[language]) || "", visible: visibleCases, hidden: [] })) ??
+        executeCandidateCode(problem.id, code, language, visibleCases);
       setTestResults(evaluation);
       setIsRunning(false);
 
       if (evaluation.status !== "Accepted") {
-        postAiMessage("Your test cases failed: " + (evaluation.cases[0]?.output || "Output mismatched") + ". Refine your implementation in the editor.");
+        postAiMessage("Your test cases failed: " + ((evaluation.cases.find((c) => !c.passed) || evaluation.cases[0])?.output || "Output mismatched") + ". Refine your implementation in the editor.");
       } else {
         postAiMessage("Your visible test cases passed. When ready, click 'Submit Solution' to start the technical defense.");
       }
@@ -1155,8 +1158,7 @@ export default function CrucibleCockpitPage() {
     setIsConsoleCollapsed(false);
     setActiveConsoleTab("results");
 
-    setTimeout(() => {
-      setIsRunning(false);
+    setTimeout(async () => {
       const cleanCode = code.trim();
       const starterTemplate = (problem?.starterTemplates && problem?.starterTemplates[language]) || "";
       
@@ -1166,7 +1168,11 @@ export default function CrucibleCockpitPage() {
         cleanCode === starterTemplate.trim();
 
       const combinedCases = [...(visibleCases || []), ...(hiddenCases || [])];
-      let evaluation = executeCandidateCode(problem ? problem.id : "q1", code, language, combinedCases);
+      let evaluation: EvaluationReport | null = isBlankOrUnchanged
+        ? null
+        : await runInSandbox({ language, code, starterTemplate, visible: visibleCases, hidden: hiddenCases });
+      if (!evaluation) evaluation = executeCandidateCode(problem ? problem.id : "q1", code, language, combinedCases);
+      setIsRunning(false);
 
       if (isBlankOrUnchanged) {
         evaluation = {

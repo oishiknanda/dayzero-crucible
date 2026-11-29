@@ -30,7 +30,7 @@ export function executeCandidateCode(
   // 1. Guard against empty / boilerplate only
   if (
     cleanCode.includes("// TODO") ||
-    cleanCode.includes("pass") ||
+    /^\s*pass\s*(#.*)?$/m.test(cleanCode) ||
     cleanCode.length < 40
   ) {
     return {
