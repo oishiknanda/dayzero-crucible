@@ -24,4 +24,8 @@ describe("OnlineCompiler.io runner", () => {
     vi.stubGlobal("fetch", reply({}, 429));
     expect((await runOneOnlineCompiler("python", "code", "x", "1")).error).toMatch(/unavailable/);
   });
+  it("reports a slow run as a time limit, not as an outage", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(Object.assign(new Error("t"), { name: "TimeoutError" })));
+    expect((await runOneOnlineCompiler("cpp", "code", "x", "1")).error).toBe("Time limit exceeded.");
+  });
 });

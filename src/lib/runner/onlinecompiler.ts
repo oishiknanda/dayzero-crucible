@@ -10,6 +10,8 @@ const COMPILERS: Partial<Record<RunnerLanguage, string>> = {
 export const onlineCompilerConfigured = () => Boolean(process.env.ONLINECOMPILER_API_KEY);
 export const onlineCompilerSupports = (language: string) => language in COMPILERS;
 
+// A correct solution finishes in well under this; waiting longer only helps infinite loops hold up the whole submission.
+const RUN_TIMEOUT_MS = 10_000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const UNAVAILABLE = "Runner unavailable. Please try again.";
 
@@ -19,7 +21,7 @@ export async function runOneOnlineCompiler(language: RunnerLanguage, program: st
       const res = await fetch("https://api.onlinecompiler.io/api/run-code-sync/", {
         method: "POST",
         headers: { Authorization: process.env.ONLINECOMPILER_API_KEY!, "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(35_000),
+        signal: AbortSignal.timeout(RUN_TIMEOUT_MS),
         body: JSON.stringify({ compiler: COMPILERS[language], code: program, input: stdin }),
       });
       if (res.status === 429) {
@@ -41,8 +43,9 @@ export async function runOneOnlineCompiler(language: RunnerLanguage, program: st
         return { passed: false, output: "", runtimeMs, error: (compile && language === "cpp" ? "Compilation error:\n" : "Runtime error:\n") + err };
       }
       return { passed: false, output: "", runtimeMs, error: "No result returned. Make sure your solution returns a value." };
-    } catch {
-      return { passed: false, output: "", runtimeMs: 0, error: UNAVAILABLE };
+    } catch (e) {
+      const timedOut = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
+      return { passed: false, output: "", runtimeMs: 0, error: timedOut ? "Time limit exceeded." : UNAVAILABLE };
     }
   }
   return { passed: false, output: "", runtimeMs: 0, error: UNAVAILABLE };
