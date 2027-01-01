@@ -6128,8 +6128,8 @@ export const ZOMATO_ALL_PROBLEMS: Record<string, ProblemDefinition> = {
   ],
   "starterTemplates": {
    "javascript": "/**\n * @param {number[]} a\n * @param {number[]} b\n * @return {number}\n */\nfunction findMedianSortedArrays(a, b) {\n  // Write your solution here\n}\n",
-   "python": "from typing import List\n\nclass Solution:\n    def findMedianSortedArrays(self, a: List[int], b: List[int]) -> int:\n        # Write your solution here\n        pass\n",
-   "cpp": "#include <vector>\n#include <string>\nusing namespace std;\n\n// Signature mirrors the JavaScript version.\nclass Solution {\npublic:\n    int findMedianSortedArrays(vector<int>& a, vector<int>& b) {\n        // Write your solution here\n    }\n};\n"
+   "python": "from typing import List\n\nclass Solution:\n    def findMedianSortedArrays(self, a: List[int], b: List[int]) -> float:\n        # Write your solution here\n        pass\n",
+   "cpp": "#include <vector>\n#include <string>\nusing namespace std;\n\n// Signature mirrors the JavaScript version.\nclass Solution {\npublic:\n    double findMedianSortedArrays(vector<int>& a, vector<int>& b) {\n        // Write your solution here\n    }\n};\n"
   },
   "optimalComplexity": {
    "time": "O(log min(M,N))",
@@ -6200,8 +6200,8 @@ export const ZOMATO_ALL_PROBLEMS: Record<string, ProblemDefinition> = {
   ],
   "starterTemplates": {
    "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nfunction medianSlidingWindow(nums, k) {\n  // Write your solution here\n}\n",
-   "python": "from typing import List\n\nclass Solution:\n    def medianSlidingWindow(self, nums: List[int], k: int) -> int:\n        # Write your solution here\n        pass\n",
-   "cpp": "#include <vector>\n#include <string>\nusing namespace std;\n\n// Signature mirrors the JavaScript version.\nclass Solution {\npublic:\n    int medianSlidingWindow(vector<int>& nums, int k) {\n        // Write your solution here\n    }\n};\n"
+   "python": "from typing import List\n\nclass Solution:\n    def medianSlidingWindow(self, nums: List[int], k: int) -> List[float]:\n        # Write your solution here\n        pass\n",
+   "cpp": "#include <vector>\n#include <string>\nusing namespace std;\n\n// Signature mirrors the JavaScript version.\nclass Solution {\npublic:\n    vector<double> medianSlidingWindow(vector<int>& nums, int k) {\n        // Write your solution here\n    }\n};\n"
   },
   "optimalComplexity": {
    "time": "O(N log K)",
@@ -6703,6 +6703,56 @@ export const ZOMATO_ALL_PROBLEMS: Record<string, ProblemDefinition> = {
     "id": "zom-sde2-s5-r1-q1-h3",
     "input": "\"ab\"\n\"cd\"\n\"acbd\"",
     "expectedOutput": "true"
+   },
+   {
+    "id": "zom-sde2-s5-r1-q1-h4",
+    "input": "\"\"\n\"\"\n\"a\"",
+    "expectedOutput": "false"
+   },
+   {
+    "id": "zom-sde2-s5-r1-q1-h5",
+    "input": "\"abc\"\n\"def\"\n\"abdecf\"",
+    "expectedOutput": "true"
+   },
+   {
+    "id": "zom-sde2-s5-r1-q1-h6",
+    "input": "\"a\"\n\"b\"\n\"ba\"",
+    "expectedOutput": "true"
+   },
+   {
+    "id": "zom-sde2-s5-r1-q1-h7",
+    "input": "\"a\"\n\"b\"\n\"abc\"",
+    "expectedOutput": "false"
+   },
+   {
+    "id": "zom-sde2-s5-r1-q1-h8",
+    "input": "\"abc\"\n\"\"\n\"abd\"",
+    "expectedOutput": "false"
+   },
+   {
+    "id": "zom-sde2-s5-r1-q1-h9",
+    "input": "\"aa\"\n\"ab\"\n\"aaba\"",
+    "expectedOutput": "true"
+   },
+   {
+    "id": "zom-sde2-s5-r1-q1-h10",
+    "input": "\"ab\"\n\"ab\"\n\"aabb\"",
+    "expectedOutput": "true"
+   },
+   {
+    "id": "zom-sde2-s5-r1-q1-h11",
+    "input": "\"abc\"\n\"abc\"\n\"aabbcd\"",
+    "expectedOutput": "false"
+   },
+   {
+    "id": "zom-sde2-s5-r1-q1-h12",
+    "input": "\"ab\"\n\"\"\n\"ba\"",
+    "expectedOutput": "false"
+   },
+   {
+    "id": "zom-sde2-s5-r1-q1-h13",
+    "input": "\"xyz\"\n\"\"\n\"xzy\"",
+    "expectedOutput": "false"
    }
   ],
   "starterTemplates": {

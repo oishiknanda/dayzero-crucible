@@ -2137,6 +2137,36 @@ export const ACCENTURE_ALL_PROBLEMS: Record<string, ProblemDefinition> = {
     "id": "acc-ase-s10-r2-q1-h3",
     "input": "808201",
     "expectedOutput": "true"
+   },
+   {
+    "id": "acc-ase-s10-r2-q1-h4",
+    "input": "2",
+    "expectedOutput": "false"
+   },
+   {
+    "id": "acc-ase-s10-r2-q1-h5",
+    "input": "15",
+    "expectedOutput": "false"
+   },
+   {
+    "id": "acc-ase-s10-r2-q1-h6",
+    "input": "99",
+    "expectedOutput": "false"
+   },
+   {
+    "id": "acc-ase-s10-r2-q1-h7",
+    "input": "100",
+    "expectedOutput": "true"
+   },
+   {
+    "id": "acc-ase-s10-r2-q1-h8",
+    "input": "2147395600",
+    "expectedOutput": "true"
+   },
+   {
+    "id": "acc-ase-s10-r2-q1-h9",
+    "input": "2147483647",
+    "expectedOutput": "false"
    }
   ],
   "starterTemplates": {
@@ -4504,7 +4534,7 @@ export const ACCENTURE_ALL_PROBLEMS: Record<string, ProblemDefinition> = {
   "starterTemplates": {
    "javascript": "/**\n * @param {number} n\n * @return {number}\n */\nfunction reverseBits(n) {\n  // Write your solution here\n}\n",
    "python": "from typing import List\n\nclass Solution:\n    def reverseBits(self, n: int) -> int:\n        # Write your solution here\n        pass\n",
-   "cpp": "#include <vector>\n#include <string>\nusing namespace std;\n\n// Signature mirrors the JavaScript version.\nclass Solution {\npublic:\n    int reverseBits(int n) {\n        // Write your solution here\n    }\n};\n"
+   "cpp": "#include <vector>\n#include <string>\nusing namespace std;\n\n// Signature mirrors the JavaScript version.\nclass Solution {\npublic:\n    long long reverseBits(long long n) {\n        // Write your solution here\n    }\n};\n"
   },
   "optimalComplexity": {
    "time": "O(1)",

@@ -572,6 +572,36 @@ export const GOOGLE_ALL_PROBLEMS: Record<string, ProblemDefinition> = {
     "id": "goog-intern-s4-r1-q2-h3",
     "input": "\"ABBB\"\n2",
     "expectedOutput": "4"
+   },
+   {
+    "id": "goog-intern-s4-r1-q2-h4",
+    "input": "\"AABBB\"\n1",
+    "expectedOutput": "4"
+   },
+   {
+    "id": "goog-intern-s4-r1-q2-h5",
+    "input": "\"ABCABCABC\"\n2",
+    "expectedOutput": "4"
+   },
+   {
+    "id": "goog-intern-s4-r1-q2-h6",
+    "input": "\"A\"\n5",
+    "expectedOutput": "1"
+   },
+   {
+    "id": "goog-intern-s4-r1-q2-h7",
+    "input": "\"ABAB\"\n0",
+    "expectedOutput": "1"
+   },
+   {
+    "id": "goog-intern-s4-r1-q2-h8",
+    "input": "\"BAAAB\"\n0",
+    "expectedOutput": "3"
+   },
+   {
+    "id": "goog-intern-s4-r1-q2-h9",
+    "input": "\"ABBBAA\"\n2",
+    "expectedOutput": "5"
    }
   ],
   "starterTemplates": {
